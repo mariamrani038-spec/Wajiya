@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waji's Memory Garden</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a2e1d, #1a5c3a);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .curtain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #0a2e1d, #1a5c3a);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 1.5s ease-in-out;
+        }
+        
+        .curtain-left {
+            transform: translateX(-100%);
+        }
+        
+        .curtain-right {
+            transform: translateX(100%);
+        }
+        
+        .curtain-content {
+            text-align: center;
+            z-index: 101;
+        }
+        
+        .curtain h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            color: #a8e6cf;
+            text-shadow: 0 0 15px rgba(168, 230, 207, 0.7);
+        }
+        
+        .curtain p {
+            font-size: 1.5rem;
+            color: #d4f1e5;
+        }
+        
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-top: 2rem;
+        }
+        
+        header h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            color: #a8e6cf;
+            text-shadow: 0 0 10px rgba(168, 230, 207, 0.7);
+            margin-bottom: 1rem;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            color: #d4f1e5;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .garden {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        @media (max-width: 900px) {
+            .garden {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .garden {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .memory-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(168, 230, 207, 0.3);
+            position: relative;
+            overflow: hidden;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .memory-box:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(168, 230, 207, 0.7);
+        }
+        
+        .memory-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #a8e6cf, #4caf50);
+        }
+        
+        .box-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #a8e6cf;
+            margin-bottom: 0.5rem;
+        }
+        
+        .box-month {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #d4f1e5;
+        }
+        
+        .box-preview {
+            font-size: 1rem;
+            color: #b8e0d2;
+        }
+        
+        .memory-content {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 46, 29, 0.95);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .memory-content.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .content-inner {
+            background: rgba(26, 92, 58, 0.9);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            border: 2px solid #a8e6cf;
+            box-shadow: 0 0 30px rgba(168, 230, 207, 0.5);
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: #a8e6cf;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        .content-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #a8e6cf;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .content-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #e0f7eb;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            border-top: 1px solid rgba(168, 230, 207, 0.3);
+            margin-top: 2rem;
+        }
+        
+        .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #a8e6cf;
+        }
+        
+        .leaf {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23a8e6cf"><path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c-.01-.02-.01-.03-.02-.05C8.63 15.83 10.53 9 17 8zm-3.5-2c0 .73-.41 1.35-1.01 1.69.59.25 1.24.31 1.93.31 1.42 0 2.7-.54 3.66-1.41-.51-.38-1.17-.59-1.88-.59-1.47 0-2.7 1.04-2.7 2.31zm6.5 0c0 .73-.41 1.35-1.01 1.69.59.25 1.24.31 1.93.31 1.42 0 2.7-.54 3.66-1.41-.51-.38-1.17-.59-1.88-.59-1.47 0-2.7 1.04-2.7 2.31z"/></svg>');
+            opacity: 0.7;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+        
+        .special-message {
+            background: linear-gradient(135deg, #1a5c3a, #2d7a52);
+            border: 2px solid #a8e6cf;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .special-message h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #a8e6cf;
+            margin-bottom: 1.5rem;
+        }
+        
+        .special-message p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #e0f7eb;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Curtain Opening Animation -->
+    <div class="curtain" id="curtain">
+        <div class="curtain-content">
+            <h1>Wajiya</h1>
+            <p>My Dear Friend</p>
+            <p>Click anywhere to enter our memory garden</p>
+        </div>
+        <div class="stars" id="stars"></div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="container" id="main-content" style="display: none;">
+        <header>
+            <h1>Wajiya's Memory Garden</h1>
+            <p>A journey through our eight months together, with each box holding special memories</p>
+        </header>
+        
+        <div class="garden">
+            <!-- Month 1 -->
+            <div class="memory-box" data-month="1">
+                <div class="box-number">01</div>
+                <div class="box-month">April</div>
+                <div class="box-preview">Our first message</div>
+            </div>
+            
+            <!-- Month 2 -->
+            <div class="memory-box" data-month="2">
+                <div class="box-number">02</div>
+                <div class="box-month">May</div>
+                <div class="box-preview">Your birth month</div>
+            </div>
+            
+            <!-- Month 3 -->
+            <div class="memory-box" data-month="3">
+                <div class="box-number">03</div>
+                <div class="box-month">June</div>
+                <div class="box-preview">You opened up</div>
+            </div>
+            
+            <!-- Month 4 -->
+            <div class="memory-box" data-month="4">
+                <div class="box-number">04</div>
+                <div class="box-month">July</div>
+                <div class="box-preview">Connection grew</div>
+            </div>
+            
+            <!-- Month 5 -->
+            <div class="memory-box" data-month="5">
+                <div class="box-number">05</div>
+                <div class="box-month">August</div>
+                <div class="box-preview">Talking days & nights</div>
+            </div>
+            
+            <!-- Month 6 -->
+            <div class="memory-box" data-month="6">
+                <div class="box-number">06</div>
+                <div class="box-month">September</div>
+                <div class="box-preview">Worth every moment</div>
+            </div>
+            
+            <!-- Month 7 -->
+            <div class="memory-box" data-month="7">
+                <div class="box-number">07</div>
+                <div class="box-month">October</div>
+                <div class="box-preview">Ups & downs</div>
+            </div>
+            
+            <!-- Month 8 -->
+            <div class="memory-box" data-month="8">
+                <div class="box-number">08</div>
+                <div class="box-month">November</div>
+                <div class="box-preview">Special message</div>
+            </div>
+        </div>
+        
+        <!-- Special Message Section -->
+        <div class="special-message">
+            <h2>A Special Note</h2>
+            <p>I believe that you also know I have feelings for you, and that is kind of true. I do like you, I do like your presence.</p>
+            <p>It would be better if we lived close to each other, but it is not possible. You live too far and I want to meet you also, but right now if you can then you will have to just tell me. I would come there at any time, but there is an issue because my family is very strict and they don't let me go outside, so that is indeed an issue.</p>
+            <p>I would love to meet you, love to see you in real life as well and believe me, yes now I am telling you one thing that I wanted to tell you but I did not - I really do like you.</p>
+        </div>
+        
+        <footer>
+            <p>Made with a lot of love</p>
+            <p class="signature">Hamza</p>
+        </footer>
+    </div>
+    
+    <!-- Memory Content Modals -->
+    <div class="memory-content" id="content-1">
+        <div class="content-inner">
+            <button class="close-btn">&times;</button>
+            <h2 class="content-title">April - Our Beginning</h2>
+            <div class="content-text">
+                <p>Our first message on 22nd of April, and I was very glad to meet you. It was the start of something special, a connection that would grow with each passing day.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="memory-content" id="content-2">
+        <div class="content-inner">
+            <button class="close-btn">&times;</button>
+            <h2 class="content-title">May - Your Birth Month</h2>
+            <div class="content-text">
+                <p>You told me that it was your birth month. At that time I was not able to create a good website, so that is why I was not able to give you what you deserved on that special occasion.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="memory-content" id="content-3">
+        <div class="content-inner">
+            <button class="close-btn">&times;</button>
+            <h2 class="content-title">June - Opening Up</h2>
+            <div class="content-text">
+                <p>Your voice started talking a lot. You opened yourself and you just... it was a very tough month for both of us, but we got through it together.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="memory-content" id="content-4">
+        <div class="content-inner">
+            <button class="close-btn">&times;</button>
+            <h2 class="content-title">July - Growing Connection</h2>
+            <div class="content-text">
+                <p>Our connection grew a lot. We used to talk a lot, and whether it was in days or nights we talked, and it really made me happy. I don't know about yours but at least for me, it was worth every moment.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="memory-content" id="content-5">
+        <div class="content-inner">
+            <button class="close-btn">&times;</button>
+            <h2 class="content-title">August - Deepening Bonds</h2>
+            <div class="content-text">
+                <p>We continued to grow closer, sharing more of our lives with each other. Those late-night conversations became the highlight of my days, and I cherished every moment we spent talking.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="memory-content" id="content-6">
+        <div class="content-inner">
+            <button class="close-btn">&times;</button>
+            <h2 class="content-title">September - Cherished Moments</h2>
+            <div class="content-text">
+                <p>Our connection continued to strengthen. Every conversation, every shared laugh, every moment of understanding made me realize how special our bond had become.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="memory-content" id="content-7">
+        <div class="content-inner">
+            <button class="close-btn">&times;</button>
+            <h2 class="content-title">October - Challenges</h2>
+            <div class="content-text">
+                <p>Yes, it has been a very upset and upside-down month because we had a lot of misunderstandings. But you know, when a connection goes deeper, a person's insecurities grow and they start to care about each other a lot.</p>
+                <p>The same case for us - I was scared to lose you. I mean really, it was very... I cannot write that right now because I just cannot express it, but I am scared to lose you. That is why I told you that if you are just playing with me then you can just stop it, but you were not.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="memory-content" id="content-8">
+        <div class="content-inner">
+            <button class="close-btn">&times;</button>
+            <h2 class="content-title">November - Reflections</h2>
+            <div class="content-text">
+                <p>You were also my dear friend and maybe something more in the future, but who knows? Life goes through ups and downs, so who knows what the future holds for us.</p>
+                <p>Through all the challenges, our connection has remained strong, and I value what we have more than I can express in words.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create stars for background
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 100;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // Random position and size
+                const size = Math.random() * 3 + 1;
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const delay = Math.random() * 5;
+                
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${left}%`;
+                star.style.top = `${top}%`;
+                star.style.animationDelay = `${delay}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // Create falling leaves
+        function createLeaves() {
+            const leafCount = 15;
+            
+            for (let i = 0; i < leafCount; i++) {
+                const leaf = document.createElement('div');
+                leaf.classList.add('leaf');
+                
+                // Random position and animation
+                const left = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 10;
+                
+                leaf.style.left = `${left}%`;
+                leaf.style.animationDelay = `${delay}s`;
+                leaf.style.animationDuration = `${duration}s`;
+                
+                document.body.appendChild(leaf);
+            }
+        }
+        
+        // Curtain opening animation
+        function openCurtain() {
+            const curtain = document.getElementById('curtain');
+            const mainContent = document.getElementById('main-content');
+            
+            // Add the animation classes
+            curtain.classList.add('curtain-left');
+            
+            // Show main content after a delay
+            setTimeout(() => {
+                mainContent.style.display = 'block';
+            }, 800);
+        }
+        
+        // Memory box click handler
+        function setupMemoryBoxes() {
+            const memoryBoxes = document.querySelectorAll('.memory-box');
+            const memoryContents = document.querySelectorAll('.memory-content');
+            const closeButtons = document.querySelectorAll('.close-btn');
+            
+            memoryBoxes.forEach(box => {
+                box.addEventListener('click', () => {
+                    const month = box.getAttribute('data-month');
+                    const content = document.getElementById(`content-${month}`);
+                    
+                    // Show the corresponding content
+                    content.classList.add('active');
+                });
+            });
+            
+            closeButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const content = button.closest('.memory-content');
+                    content.classList.remove('active');
+                });
+            });
+            
+            // Close modal when clicking outside content
+            memoryContents.forEach(content => {
+                content.addEventListener('click', (e) => {
+                    if (e.target === content) {
+                        content.classList.remove('active');
+                    }
+                });
+            });
+        }
+        
+        // Initialize everything when the page loads
+        window.addEventListener('load', () => {
+            createStars();
+            createLeaves();
+            
+            // Open curtain on click
+            document.getElementById('curtain').addEventListener('click', openCurtain);
+            
+            // Setup memory boxes
+            setupMemoryBoxes();
+        });
+    </script>
+</body>
+</html>
